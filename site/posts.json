@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "how-this-blog-works",
+    "sample": true,
+    "title": "How this blog writes itself every morning",
+    "excerpt": "Each day an n8n workflow picks the stories trending on Google News, has Claude research and write about them, and commits the posts here.",
+    "tags": ["automation", "n8n", "about"],
+    "readMinutes": 2,
+    "date": "2026-12-21T08:00:00.000Z",
+    "sourceTitle": "Project setup",
+    "sourceName": "This blog",
+    "sourceUrl": "https://n8n.io",
+    "body": "## The daily run\n\nAt 8am an n8n workflow reads the Google News feed, either the top headlines or a topic you choose. It skips anything already covered here and keeps the freshest few stories.\n\n## Research and writing\n\nFor each story, Claude searches the web for reliable coverage, then writes an original explainer: what happened, why it matters, and what to watch next, with a list of sources at the end.\n\n## Publishing\n\nThe workflow adds the new posts to `site/posts.json` in the GitHub repository. Netlify sees the commit and redeploys the site within a minute, so the posts appear here without anyone touching a thing.\n\nThis post and the one below are samples. The first real run replaces them."
+  },
+  {
+    "slug": "choosing-a-niche",
+    "sample": true,
+    "title": "Pick a niche and the blog follows it",
+    "excerpt": "Leave the topic empty to cover the day's top headlines, or set one word or phrase to follow a single beat.",
+    "tags": ["setup", "tips"],
+    "readMinutes": 1,
+    "date": "2026-12-20T08:00:00.000Z",
+    "sourceTitle": "Project setup",
+    "sourceName": "This blog",
+    "sourceUrl": "https://news.google.com",
+    "body": "## One setting\n\nOpen the **Config** node in n8n and set `niche`. Examples: `artificial intelligence`, `premier league`, `personal finance`, `Nigeria tech`.\n\n## How it narrows the feed\n\nWith a niche set, the workflow searches Google News for that phrase in the last 24 hours instead of reading the general front page. Change `postsPerRun` to post more or fewer stories a day."
+  }
+]

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend Desk</title>
+<meta name="claude:search" content="A news blog that publishes posts about the day's trending stories, written automatically each morning. Readers browse a lead story and a list of recent posts, filter by tag, and open any post to read it in full with its sources. Styled like a survey map with sea blue, map paper and magenta route lines.">
+<meta name="description" content="Daily explainers on what is trending, researched and written automatically.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#12303c);--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8efe9);--soft:light-dark(#4b5d66,#a9bcc2);--brown:light-dark(#a8551b,#d98a4e);--mag:light-dark(#d6127e,#ff4fa8);--line:light-dark(#e2e1d2,#1f3540)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--sea)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.logo{font-weight:800;font-size:22px;text-decoration:none;display:flex;gap:10px;align-items:center}
+.logo svg{width:30px;height:30px}
+nav p{margin:0;color:var(--soft);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding:28px 0 48px}
+.hero svg.map{width:100%;height:auto;display:block;border-radius:6px;background:var(--bg)}
+h1,h2,h3{line-height:1.08;font-weight:800;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,50px)}
+.meta{color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:12px}
+.lead p{font-size:18px;margin:0 0 20px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:var(--mag);color:#fff;border-radius:999px;text-decoration:none;font-weight:600}
+.btn:focus-visible,.tag:focus-visible,a:focus-visible{outline:3px solid var(--brown);outline-offset:3px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding:28px 0 8px}
+.tag{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer}
+.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px 28px;padding:12px 0 56px}
+.card{display:block;text-decoration:none;padding:20px 0;border-top:2px solid var(--line)}
+.card:hover h3{color:var(--mag)}
+.card h3{font-size:22px}
+.card p{margin:0;color:var(--soft)}
+.sample{font-size:13px;color:var(--brown);margin:0 0 8px}
+article{max-width:720px;margin:0 auto;padding:40px 20px 64px}
+article .body h2{font-size:26px;margin-top:36px}
+article .body a{color:var(--mag)}
+article .body blockquote{margin:0;padding-left:16px;border-left:3px solid var(--brown);color:var(--soft)}
+article .body code{background:var(--line);padding:1px 5px;border-radius:4px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;color:var(--mag)}
+.src{margin-top:40px;padding:16px 18px;background:var(--sea);border-radius:6px;font-size:15px}
+footer{background:var(--ink);color:var(--bg);padding:28px 0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.empty{padding:60px 0;color:var(--soft)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}nav p{display:none}}
+@media(prefers-reduced-motion:no-preference){.route{stroke-dasharray:6 8;animation:dash 30s linear infinite}@keyframes dash{to{stroke-dashoffset:-400}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#" aria-label="Trend Desk home">
+        <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M6 19c5-8 10 4 18-6" fill="none" stroke="#d6127e" stroke-width="3" stroke-linecap="round"/></svg>
+        <span id="blogName">Trend Desk</span>
+      </a>
+      <p>What the world is reading today, explained.</p>
+    </nav>
+    <section class="hero" id="hero" aria-label="Lead story">
+      <svg class="map" viewBox="0 0 600 380" role="img" aria-label="Map of today's trending stories">
+        <rect width="600" height="380" fill="#bfe3ee" opacity=".35"/>
+        <g fill="none" stroke="#a8551b" stroke-width="1.3" opacity=".55">
+          <path d="M60 300c40-120 160-180 260-170s170 90 220 40"/>
+          <path d="M90 310c40-100 140-150 230-142s150 76 200 36"/>
+          <path d="M120 318c40-80 120-120 200-114s130 62 170 32"/>
+          <path d="M150 326c38-60 100-90 170-86s110 48 140 26"/>
+          <path d="M70 120c60-50 140-60 200-30"/><path d="M90 140c50-36 110-44 160-20"/>
+          <path d="M380 70c50 10 100 50 160 30"/><path d="M400 92c40 8 84 38 130 22"/>
+        </g>
+        <path class="route" d="M70 330C150 250 200 200 270 190s120 40 180-30 70-90 100-110" fill="none" stroke="#d6127e" stroke-width="4" stroke-linecap="round"/>
+        <g id="pins"></g>
+      </svg>
+      <div class="lead" id="lead"><h1>Loading today's stories…</h1></div>
+    </section>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="tags" id="tags" role="group" aria-label="Filter by tag"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+<article id="post" hidden></article>
+
+<footer><div class="wrap"><span>Posts are researched and drafted by AI from trending news, with sources listed on each post.</span><span id="updated"></span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+{
+  const BLOG_NAME = 'Trend Desk';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = d => { const t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}); };
+  const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
+  let posts = [], tag = 'All';
+
+  $('blogName').textContent = BLOG_NAME;
+
+  const meta = p => `<div class="meta"><span>${esc(fmt(p.date))}</span><span>${esc(p.readMinutes || 1)} min read</span><span>${esc((p.tags || []).join(' · '))}</span></div>`;
+  const sampleNote = p => p.sample ? '<p class="sample">Sample post, replaced on the first automated run</p>' : '';
+
+  function home() {
+    $('post').hidden = true; $('main').hidden = false; $('hero').hidden = false;
+    document.title = BLOG_NAME;
+    const lead = posts[0];
+    if (!lead) { $('lead').innerHTML = '<h1>No posts yet</h1><p>The first run of the workflow will publish here.</p>'; $('grid').innerHTML = ''; return; }
+    $('lead').innerHTML = `${sampleNote(lead)}${meta(lead)}<h1>${esc(lead.title)}</h1><p>${esc(lead.excerpt)}</p><a class="btn" href="#${esc(lead.slug)}">Read the story</a>`;
+    $('pins').innerHTML = posts.slice(0, 5).map((p, i) => {
+      const pt = [[70,330],[270,190],[450,160],[530,90],[170,262]][i];
+      return `<a href="#${esc(p.slug)}"><circle cx="${pt[0]}" cy="${pt[1]}" r="${i ? 9 : 14}" fill="#fbfbf2" stroke="#13242e" stroke-width="3"/><title>${esc(p.title)}</title></a>`;
+    }).join('');
+    const all = ['All', ...new Set(posts.flatMap(p => p.tags || []))].slice(0, 14);
+    $('tags').innerHTML = all.map(t => `<button class="tag" aria-pressed="${t === tag}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+    const list = posts.slice(1).filter(p => tag === 'All' || (p.tags || []).includes(tag));
+    $('grid').innerHTML = list.length ? list.map(p => `<a class="card" href="#${esc(p.slug)}">${sampleNote(p)}${meta(p)}<h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p></a>`).join('') : '<p class="empty">No more posts with this tag yet.</p>';
+  }
+
+  function show(p) {
+    $('main').hidden = true; $('hero').hidden = true; $('post').hidden = false;
+    document.title = p.title + ' · ' + BLOG_NAME;
+    const html = window.marked && window.DOMPurify ? DOMPurify.sanitize(marked.parse(p.body || '')) : `<p>${esc(p.body)}</p>`;
+    $('post').innerHTML = `<a class="back" href="#">← All stories</a>${sampleNote(p)}${meta(p)}<h1>${esc(p.title)}</h1><div class="body">${html}</div>
+      <div class="src">Trending story: <a href="${esc(safeUrl(p.sourceUrl))}" rel="noopener" target="_blank">${esc(p.sourceTitle)}</a> · ${esc(p.sourceName)}</div>`;
+    scrollTo(0, 0);
+  }
+
+  function route() {
+    const slug = decodeURIComponent(location.hash.slice(1));
+    const p = slug && posts.find(x => x.slug === slug);
+    p ? show(p) : home();
+  }
+
+  $('tags').addEventListener('click', e => { const b = e.target.closest('.tag'); if (b) { tag = b.dataset.t; home(); } });
+  addEventListener('hashchange', route);
+  addEventListener('claude:export', e => e.detail.setRows('#grid', posts.map(p => ({Title: p.title, Date: fmt(p.date), Tags: (p.tags || []).join(', '), Summary: p.excerpt}))));
+
+  fetch('posts.json', {cache: 'no-store'})
+    .then(r => r.ok ? r.json() : [])
+    .catch(() => [])
+    .then(data => {
+      posts = (Array.isArray(data) ? data : []).sort((a, b) => new Date(b.date) - new Date(a.date));
+      if (posts[0]) $('updated').textContent = 'Last updated ' + fmt(posts[0].date);
+      route();
+    });
+}
+</script>
+</body>
+</html>
