@@ -3,150 +3,214 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trend Desk</title>
-<meta name="claude:search" content="A news blog that publishes posts about the day's trending stories, written automatically each morning. Readers browse a lead story and a list of recent posts, filter by tag, and open any post to read it in full with its sources. Styled like a survey map with sea blue, map paper and magenta route lines.">
-<meta name="description" content="Daily explainers on what is trending, researched and written automatically.">
+<title>Newsroos</title>
+<meta name="claude:search" content="Newsroos is a news website that publishes explainers on the day's trending stories. Readers browse a lead story, a latest-headlines rail and sections by category, use the navbar to switch categories, search all stories, and open any story to read it in full with its sources. Clean newspaper look with a red wordmark, serif headlines and white pages.">
+<meta name="description" content="Newsroos: the day's trending stories, explained.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#12303c);--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8efe9);--soft:light-dark(#4b5d66,#a9bcc2);--brown:light-dark(#a8551b,#d98a4e);--mag:light-dark(#d6127e,#ff4fa8);--line:light-dark(#e2e1d2,#1f3540)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#eceef0);--soft:light-dark(#5a6470,#a3acb6);--line:light-dark(#e4e7ea,#2a2f35);--red:light-dark(#d4111e,#ff4d57);--tint:light-dark(#f4f5f6,#1b1e22)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-header{background:var(--sea)}
-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
-.logo{font-weight:800;font-size:22px;text-decoration:none;display:flex;gap:10px;align-items:center}
-.logo svg{width:30px;height:30px}
-nav p{margin:0;color:var(--soft);font-size:14px}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding:28px 0 48px}
-.hero svg.map{width:100%;height:auto;display:block;border-radius:6px;background:var(--bg)}
-h1,h2,h3{line-height:1.08;font-weight:800;margin:0 0 12px}
-h1{font-size:clamp(32px,5vw,50px)}
-.meta{color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:12px}
-.lead p{font-size:18px;margin:0 0 20px}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:var(--mag);color:#fff;border-radius:999px;text-decoration:none;font-weight:600}
-.btn:focus-visible,.tag:focus-visible,a:focus-visible{outline:3px solid var(--brown);outline-offset:3px}
-.tags{display:flex;flex-wrap:wrap;gap:8px;padding:28px 0 8px}
-.tag{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer}
-.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px 28px;padding:12px 0 56px}
-.card{display:block;text-decoration:none;padding:20px 0;border-top:2px solid var(--line)}
-.card:hover h3{color:var(--mag)}
-.card h3{font-size:22px}
-.card p{margin:0;color:var(--soft)}
-.sample{font-size:13px;color:var(--brown);margin:0 0 8px}
-article{max-width:720px;margin:0 auto;padding:40px 20px 64px}
-article .body h2{font-size:26px;margin-top:36px}
-article .body a{color:var(--mag)}
-article .body blockquote{margin:0;padding-left:16px;border-left:3px solid var(--brown);color:var(--soft)}
-article .body code{background:var(--line);padding:1px 5px;border-radius:4px}
-.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;color:var(--mag)}
-.src{margin-top:40px;padding:16px 18px;background:var(--sea);border-radius:6px;font-size:15px}
-footer{background:var(--ink);color:var(--bg);padding:28px 0;font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-.empty{padding:60px 0;color:var(--soft)}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}nav p{display:none}}
-@media(prefers-reduced-motion:no-preference){.route{stroke-dasharray:6 8;animation:dash 30s linear infinite}@keyframes dash{to{stroke-dashoffset:-400}}}
+.top{border-bottom:1px solid var(--line);font-size:13px;color:var(--soft)}
+.top .wrap{display:flex;justify-content:space-between;gap:12px;padding-block:8px}
+.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:18px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:40px;height:40px;flex:none}
+.logo b{font:700 clamp(30px,4.5vw,42px)/1 Newsreader,Georgia,serif;letter-spacing:-.5px}
+.logo b i{font-style:normal;color:var(--red)}
+form.search{display:flex;align-items:center;flex:0 1 340px;border:1.5px solid var(--line);border-radius:999px;padding-left:14px;background:var(--tint)}
+form.search svg{width:18px;height:18px;flex:none;color:var(--soft)}
+form.search input{flex:1;font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);padding:10px 12px;min-height:44px;outline:none}
+form.search:focus-within{border-color:var(--red)}
+nav.cats{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--ink)}
+nav.cats .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.cats a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 14px;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav.cats a:hover{color:var(--red)}
+nav.cats a[aria-current=page]{border-color:var(--red);color:var(--red)}
+.kicker{color:var(--red);font-weight:700;font-size:13px;margin:0 0 6px}
+.meta{color:var(--soft);font-size:13px;display:flex;flex-wrap:wrap;gap:2px 12px}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:700;line-height:1.08;margin:0 0 10px}
+.front{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:36px;padding:28px 0 36px;border-bottom:1px solid var(--line)}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.panel{background:var(--red);color:#fff;border-radius:4px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:320px}
+.panel span{font-weight:700;font-size:14px}
+.panel strong{font:700 clamp(44px,6vw,76px)/.95 Newsreader,Georgia,serif}
+.panel small{font-size:14px;opacity:.9}
+.lead h1{font-size:clamp(30px,3.6vw,46px)}
+.lead h1 a:hover,.item h3 a:hover,.rail a:hover h3{color:var(--red)}
+.lead p{font-size:17px;margin:8px 0 14px}
+.rail h2{font:700 15px/1 Inter,sans-serif;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:0}
+.rail a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rail time{font-size:12px;color:var(--red);font-weight:700;padding-top:3px;min-width:44px}
+.rail h3{font-size:18px;margin:0}
+section.cat{padding:32px 0;border-bottom:1px solid var(--line)}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);margin-bottom:6px}
+.sechead h2{font-size:28px;margin:0 0 8px}
+.sechead a{color:var(--red);font-weight:600;font-size:14px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 28px}
+.item{padding:16px 0;border-bottom:1px solid var(--line)}
+.item h3{font-size:22px;margin:4px 0 6px}
+.item p{margin:0 0 8px;color:var(--soft);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags span{font-size:12px;background:var(--tint);padding:3px 9px;border-radius:999px;color:var(--soft)}
+.note{padding:22px 0 4px;color:var(--soft)}
+.note b{color:var(--ink)}
+article{max-width:740px;margin:0 auto;padding:36px 20px 56px}
+article h1{font-size:clamp(32px,5vw,50px)}
+article .dek{font-size:19px;color:var(--soft);margin:6px 0 14px}
+article .body{font-size:17.5px;line-height:1.7;border-top:1px solid var(--line);margin-top:20px;padding-top:8px}
+article .body h2{font-size:27px;margin-top:34px}
+article .body a{color:var(--red);text-decoration:underline}
+article .body blockquote{margin:0;padding-left:16px;border-left:3px solid var(--red);color:var(--soft)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--red);margin-bottom:8px}
+.src{margin-top:34px;padding:16px 18px;background:var(--tint);border-left:4px solid var(--red);font-size:15px}
+.src a{text-decoration:underline}
+.more{margin-top:40px}
+footer{background:var(--ink);color:var(--bg);padding:36px 0;margin-top:40px;font-size:14px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}
+footer b{font:700 28px/1 Newsreader,Georgia,serif}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+footer nav a{min-height:32px;display:inline-flex;align-items:center}
+footer p{margin:10px 0 0;opacity:.75}
+@media(max-width:900px){.front{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.lead{grid-template-columns:minmax(0,1fr)}.panel{min-height:170px}.mast .wrap{flex-wrap:wrap}form.search{flex:1 1 100%}.top .up{display:none}footer .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<header>
+<div class="top"><div class="wrap"><span id="today"></span><span class="up" id="updated"></span></div></div>
+<header class="mast">
   <div class="wrap">
-    <nav>
-      <a class="logo" href="#" aria-label="Trend Desk home">
-        <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M6 19c5-8 10 4 18-6" fill="none" stroke="#d6127e" stroke-width="3" stroke-linecap="round"/></svg>
-        <span id="blogName">Trend Desk</span>
-      </a>
-      <p>What the world is reading today, explained.</p>
-    </nav>
-    <section class="hero" id="hero" aria-label="Lead story">
-      <svg class="map" viewBox="0 0 600 380" role="img" aria-label="Map of today's trending stories">
-        <rect width="600" height="380" fill="#bfe3ee" opacity=".35"/>
-        <g fill="none" stroke="#a8551b" stroke-width="1.3" opacity=".55">
-          <path d="M60 300c40-120 160-180 260-170s170 90 220 40"/>
-          <path d="M90 310c40-100 140-150 230-142s150 76 200 36"/>
-          <path d="M120 318c40-80 120-120 200-114s130 62 170 32"/>
-          <path d="M150 326c38-60 100-90 170-86s110 48 140 26"/>
-          <path d="M70 120c60-50 140-60 200-30"/><path d="M90 140c50-36 110-44 160-20"/>
-          <path d="M380 70c50 10 100 50 160 30"/><path d="M400 92c40 8 84 38 130 22"/>
-        </g>
-        <path class="route" d="M70 330C150 250 200 200 270 190s120 40 180-30 70-90 100-110" fill="none" stroke="#d6127e" stroke-width="4" stroke-linecap="round"/>
-        <g id="pins"></g>
-      </svg>
-      <div class="lead" id="lead"><h1>Loading today's stories…</h1></div>
-    </section>
+    <a class="logo" href="#" aria-label="Newsroos home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#d4111e"/><path d="M11 29V11h3.4l9.8 12.4V11H29v18h-3.3l-9.9-12.4V29z" fill="#fff"/></svg>
+      <b>News<i>roos</i></b>
+    </a>
+    <form class="search" id="searchForm" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search stories" aria-label="Search stories" autocomplete="off">
+    </form>
   </div>
 </header>
+<nav class="cats" aria-label="Categories"><div class="wrap" id="nav"></div></nav>
 
-<main id="main">
+<main id="main" class="wrap"><p class="note">Loading the latest stories…</p></main>
+
+<footer>
   <div class="wrap">
-    <div class="tags" id="tags" role="group" aria-label="Filter by tag"></div>
-    <div class="grid" id="grid"></div>
+    <div><b>Newsroos</b><p>Trending stories, researched and explained every day. Posts are drafted by AI from trending news, with sources listed on each story.</p></div>
+    <nav id="fnav" aria-label="Footer categories"></nav>
   </div>
-</main>
-<article id="post" hidden></article>
-
-<footer><div class="wrap"><span>Posts are researched and drafted by AI from trending news, with sources listed on each post.</span><span id="updated"></span></div></footer>
+</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script>
 {
-  const BLOG_NAME = 'Trend Desk';
+  const SITE = 'Newsroos';
+  const CATS = ['World', 'US', 'Politics', 'Business', 'Tech', 'Science', 'Health', 'Sports', 'Entertainment'];
+  // Used only for older posts that have no "category" field yet
+  const GUESS = {
+    US: /florida|texas|california|new york|sheriff|police|arrest/i,
+    Politics: /congress|senate|election|trump|vance|rubio|lawsuit|court|government|policy|immigration|ndaa|white house|democrat|republican|governor/i,
+    Business: /econom|market|stock|trade|tariff|bank|company|business|jobs|inflation|chips|retail/i,
+    Tech: /\btech|\bai\b|artificial intelligence|software|apple|google|nvidia|crypto|cyber|startup/i,
+    Science: /science|space|nasa|climate|weather|storm|snow|research|study/i,
+    Health: /health|medical|disease|vaccine|hospital|drug|virus/i,
+    Sports: /sport|football|soccer|nba|nfl|league|match|olympic|cup|tennis/i,
+    Entertainment: /movie|film|music|celebrity|tv|show|award|album|netflix|hollywood/i,
+    World: /israel|lebanon|hezbollah|ukraine|russia|china|europe|africa|middle east|canada|beirut|gaza|iran/i
+  };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fmt = d => { const t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}); };
   const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
-  let posts = [], tag = 'All';
+  const day = d => { const t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}); };
+  const ago = d => { const m = (Date.now() - new Date(d)) / 6e4; return isNaN(m) ? '' : m < 60 ? Math.max(1, Math.round(m)) + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
+  const slugCat = c => c.toLowerCase();
+  const catOf = p => {
+    if (CATS.includes(p.category)) return p.category;
+    const hay = [p.title, ...(p.tags || [])].join(' ');
+    for (const c of ['US', 'Sports', 'Entertainment', 'Health', 'Tech', 'Business', 'Science', 'Politics', 'World']) if (GUESS[c].test(hay)) return c;
+    return 'World';
+  };
+  let posts = [];
 
-  $('blogName').textContent = BLOG_NAME;
+  $('today').textContent = new Date().toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const navLinks = ['Top', ...CATS].map(c => `<a href="#${c === 'Top' ? '' : slugCat(c)}" data-c="${c}">${c}</a>`).join('');
+  $('nav').innerHTML = navLinks;
+  $('fnav').innerHTML = navLinks;
 
-  const meta = p => `<div class="meta"><span>${esc(fmt(p.date))}</span><span>${esc(p.readMinutes || 1)} min read</span><span>${esc((p.tags || []).join(' · '))}</span></div>`;
-  const sampleNote = p => p.sample ? '<p class="sample">Sample post, replaced on the first automated run</p>' : '';
+  const meta = p => `<div class="meta"><span>${esc(day(p.date))}</span><span>${esc(p.readMinutes || 1)} min read</span><span>${esc(p.sourceName || '')}</span></div>`;
+  const item = p => `<div class="item"><p class="kicker">${esc(p.cat)}</p><h3><a href="#${esc(p.slug)}">${esc(p.title)}</a></h3><p>${esc(p.excerpt)}</p>${meta(p)}</div>`;
+  const setNav = c => document.querySelectorAll('nav [data-c]').forEach(a => a.dataset.c === c ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const sampleNote = () => posts.some(p => p.sample) ? '<p class="note">These are sample stories. The first run of the workflow replaces them.</p>' : '';
 
-  function home() {
-    $('post').hidden = true; $('main').hidden = false; $('hero').hidden = false;
-    document.title = BLOG_NAME;
-    const lead = posts[0];
-    if (!lead) { $('lead').innerHTML = '<h1>No posts yet</h1><p>The first run of the workflow will publish here.</p>'; $('grid').innerHTML = ''; return; }
-    $('lead').innerHTML = `${sampleNote(lead)}${meta(lead)}<h1>${esc(lead.title)}</h1><p>${esc(lead.excerpt)}</p><a class="btn" href="#${esc(lead.slug)}">Read the story</a>`;
-    $('pins').innerHTML = posts.slice(0, 5).map((p, i) => {
-      const pt = [[70,330],[270,190],[450,160],[530,90],[170,262]][i];
-      return `<a href="#${esc(p.slug)}"><circle cx="${pt[0]}" cy="${pt[1]}" r="${i ? 9 : 14}" fill="#fbfbf2" stroke="#13242e" stroke-width="3"/><title>${esc(p.title)}</title></a>`;
-    }).join('');
-    const all = ['All', ...new Set(posts.flatMap(p => p.tags || []))].slice(0, 14);
-    $('tags').innerHTML = all.map(t => `<button class="tag" aria-pressed="${t === tag}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
-    const list = posts.slice(1).filter(p => tag === 'All' || (p.tags || []).includes(tag));
-    $('grid').innerHTML = list.length ? list.map(p => `<a class="card" href="#${esc(p.slug)}">${sampleNote(p)}${meta(p)}<h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p></a>`).join('') : '<p class="empty">No more posts with this tag yet.</p>';
+  function front() {
+    setNav('Top'); document.title = SITE + ': trending stories, explained';
+    if (!posts.length) { $('main').innerHTML = '<p class="note">No stories yet. They appear after the workflow\'s first run.</p>'; return; }
+    const [lead, ...rest] = posts;
+    const counts = CATS.map(c => [c, posts.filter(p => p.cat === c)]).filter(([, l]) => l.length);
+    $('main').innerHTML = `${sampleNote()}
+      <section class="front">
+        <div class="lead">
+          <a class="panel" href="#${esc(slugCat(lead.cat))}" aria-label="More ${esc(lead.cat)} stories"><span>Top story</span><strong>${esc(lead.cat)}</strong><small>${esc(day(lead.date))} · ${posts.filter(p => p.cat === lead.cat).length} stories in this section</small></a>
+          <div><p class="kicker">${esc(lead.cat)}</p><h1><a href="#${esc(lead.slug)}">${esc(lead.title)}</a></h1><p>${esc(lead.excerpt)}</p>${meta(lead)}<div class="tags">${(lead.tags || []).map(t => `<span>${esc(t)}</span>`).join('')}</div></div>
+        </div>
+        <aside class="rail"><h2>Latest</h2>${rest.slice(0, 6).map(p => `<a href="#${esc(p.slug)}"><time>${esc(ago(p.date))}</time><h3>${esc(p.title)}</h3></a>`).join('')}</aside>
+      </section>
+      ${counts.map(([c, l]) => `<section class="cat"><div class="sechead"><h2>${c}</h2><a href="#${slugCat(c)}">All ${c} (${l.length})</a></div><div class="items">${l.slice(0, 3).map(item).join('')}</div></section>`).join('')}`;
   }
 
-  function show(p) {
-    $('main').hidden = true; $('hero').hidden = true; $('post').hidden = false;
-    document.title = p.title + ' · ' + BLOG_NAME;
+  function category(c) {
+    setNav(c); document.title = c + ' · ' + SITE;
+    const l = posts.filter(p => p.cat === c);
+    $('main').innerHTML = `<section class="cat"><div class="sechead"><h2>${c}</h2><span class="meta">${l.length} ${l.length === 1 ? 'story' : 'stories'}</span></div>
+      ${l.length ? `<div class="items">${l.map(item).join('')}</div>` : `<p class="note">No ${c} stories yet. New ones arrive with each daily run.</p>`}</section>`;
+  }
+
+  function search(q) {
+    setNav(''); document.title = 'Search · ' + SITE;
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const l = posts.filter(p => { const h = [p.title, p.excerpt, p.cat, p.sourceName, ...(p.tags || [])].join(' ').toLowerCase(); return words.every(w => h.includes(w)); });
+    $('main').innerHTML = `<section class="cat"><div class="sechead"><h2>Results for “${esc(q)}”</h2><span class="meta">${l.length} found</span></div>
+      ${l.length ? `<div class="items">${l.map(item).join('')}</div>` : '<p class="note">No stories match. Try a shorter word or a category name.</p>'}</section>`;
+  }
+
+  function story(p) {
+    setNav(p.cat); document.title = p.title + ' · ' + SITE;
     const html = window.marked && window.DOMPurify ? DOMPurify.sanitize(marked.parse(p.body || '')) : `<p>${esc(p.body)}</p>`;
-    $('post').innerHTML = `<a class="back" href="#">← All stories</a>${sampleNote(p)}${meta(p)}<h1>${esc(p.title)}</h1><div class="body">${html}</div>
-      <div class="src">Trending story: <a href="${esc(safeUrl(p.sourceUrl))}" rel="noopener" target="_blank">${esc(p.sourceTitle)}</a> · ${esc(p.sourceName)}</div>`;
-    scrollTo(0, 0);
+    const more = posts.filter(x => x.cat === p.cat && x !== p).slice(0, 3);
+    $('main').innerHTML = `<article><a class="back" href="#${slugCat(p.cat)}">← ${esc(p.cat)}</a>
+      <p class="kicker">${esc(p.cat)}</p><h1>${esc(p.title)}</h1><p class="dek">${esc(p.excerpt)}</p>${meta(p)}
+      <div class="tags">${(p.tags || []).map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      <div class="body">${html}</div>
+      <div class="src">Trending story: <a href="${esc(safeUrl(p.sourceUrl))}" rel="noopener" target="_blank">${esc(p.sourceTitle)}</a> · ${esc(p.sourceName)}</div>
+      ${more.length ? `<div class="more"><div class="sechead"><h2>More in ${esc(p.cat)}</h2></div>${more.map(item).join('')}</div>` : ''}</article>`;
   }
 
   function route() {
-    const slug = decodeURIComponent(location.hash.slice(1));
-    const p = slug && posts.find(x => x.slug === slug);
-    p ? show(p) : home();
+    const h = decodeURIComponent(location.hash.slice(1));
+    const c = CATS.find(x => slugCat(x) === h);
+    const p = !c && h && posts.find(x => x.slug === h);
+    c ? category(c) : p ? story(p) : front();
+    scrollTo(0, 0);
   }
 
-  $('tags').addEventListener('click', e => { const b = e.target.closest('.tag'); if (b) { tag = b.dataset.t; home(); } });
-  addEventListener('hashchange', route);
-  addEventListener('claude:export', e => e.detail.setRows('#grid', posts.map(p => ({Title: p.title, Date: fmt(p.date), Tags: (p.tags || []).join(', '), Summary: p.excerpt}))));
+  let timer;
+  $('q').addEventListener('input', e => { clearTimeout(timer); const q = e.target.value.trim(); timer = setTimeout(() => q ? search(q) : route(), 200); });
+  $('searchForm').addEventListener('submit', e => { e.preventDefault(); const q = $('q').value.trim(); if (q) search(q); });
+  addEventListener('hashchange', () => { $('q').value = ''; route(); });
+  addEventListener('claude:export', e => e.detail.setRows('#main', posts.map(p => ({Title: p.title, Category: p.cat, Date: day(p.date), Summary: p.excerpt, Source: p.sourceName}))));
 
   fetch('posts.json', {cache: 'no-store'})
     .then(r => r.ok ? r.json() : [])
     .catch(() => [])
     .then(data => {
-      posts = (Array.isArray(data) ? data : []).sort((a, b) => new Date(b.date) - new Date(a.date));
-      if (posts[0]) $('updated').textContent = 'Last updated ' + fmt(posts[0].date);
+      posts = (Array.isArray(data) ? data : []).map(p => ({...p, cat: catOf(p)})).sort((a, b) => new Date(b.date) - new Date(a.date));
+      if (posts[0]) $('updated').textContent = 'Updated ' + day(posts[0].date);
       route();
     });
 }

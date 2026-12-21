@@ -1,4 +1,4 @@
-# Trend Desk: an automatic trending-news blog
+# Newsroos: an automatic trending-news site
 
 Every morning an n8n workflow finds what is trending on Google News, has Claude research and write a post about each story, and commits the posts to this GitHub repo. Netlify redeploys on each commit, so new posts go live on their own.
 
