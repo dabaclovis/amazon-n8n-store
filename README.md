@@ -6,7 +6,8 @@ Every morning an n8n workflow finds what is trending on Google News, has Claude 
 
 | Path | What it is |
 |---|---|
-| `site/index.html` | The blog (static, no build step) |
+| `site/index.html` | The blog, and the template for story pages |
+| `build.mjs` | Netlify build step: writes `site/story/<slug>/` pages, `sitemap.xml` and `feed.xml` from `posts.json` |
 | `site/posts.json` | The posts. The workflow rewrites this file |
 | `netlify.toml` | Tells Netlify to publish the `site` folder |
 | `n8n/trending-blog-workflow.json` | Import this into n8n |
@@ -14,7 +15,7 @@ Every morning an n8n workflow finds what is trending on Google News, has Claude 
 ## Setup (about 15 minutes)
 
 1. **GitHub**: create a repo and push these files to its `main` branch.
-2. **Netlify**: Add new site → Import from Git → pick the repo. Leave the build command empty; the publish folder comes from `netlify.toml`.
+2. **Netlify**: Add new site → Import from Git → pick the repo. The build command and publish folder come from `netlify.toml`.
 3. **n8n**: Workflows → Import from file → `n8n/trending-blog-workflow.json`.
 4. The **Config** node is already set to `dabaclovis/amazon-n8n-store` on `main`. Optionally set `niche` (empty = top headlines), `country`, `postsPerRun`.
 5. **GitHub credential**: a fine-grained personal access token with *Contents: Read and write* on the repo. Select it in **Get posts.json** and **Commit to GitHub**.
