@@ -1,0 +1,572 @@
+{
+  "name": "Newsroos 2: editor (review, publish, withdraw)",
+  "nodes": [
+    {
+      "id": "651d46a4-4d66-5321-87b0-6d788a16c15c",
+      "name": "Editor link (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "newsroos-editor",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "e8ff10b7-649e-5ddf-8ee9-fcccf9891ca5"
+    },
+    {
+      "id": "aeab12b6-2643-5c7f-8d59-69f2b974922a",
+      "name": "Editor form (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "newsroos-editor",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "76656c9a-e191-5bfe-b5bb-a2b3201d4a32"
+    },
+    {
+      "id": "267ed0fa-573b-5938-a83f-7fc425be868b",
+      "name": "Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// ===== EDIT THESE SETTINGS =====\n// This is the only workflow that writes to the public site, and only after a person approves or withdraws a story.\nconst cfg = {\n  owner: 'dabaclovis',\n  publicRepo: 'amazon-n8n-store',\n  privateRepo: 'newsroos-private',\n  branch: 'main',\n  postsPath: 'site/posts.json',\n  maxPostsKept: 60,\n  siteUrl: 'https://newsroos.brotherfall.com',\n  adminKey: 'CHANGE-ME',          // long random passphrase for the withdraw form. Never commit the real value.\n  reviewerEmail: 'appdeveloper25@yahoo.com',\n  fromEmail: 'appdeveloper25@yahoo.com'\n};\n// ================================\nconst req = $input.first().json, q = req.query || {}, b = req.body || {};\nconst isPost = !!b && typeof b === 'object' && Object.keys(b).length > 0;\nconst action = String(b.action || '').toLowerCase();\nconst slugRaw = String(b.slug || q.slug || '').trim().toLowerCase().replace(/^.*\\/story\\//, '').replace(/[\\/#?].*$/, '');\nconst slug = /^[a-z0-9][a-z0-9-]{0,200}$/.test(slugRaw) ? slugRaw : '';\nconst mode = isPost ? (action === 'withdraw' ? 'withdraw' : ['approve', 'reject'].includes(action) ? 'decide' : 'bad') : (slug && q.t ? 'page' : 'withdrawForm');\nreturn [{ json: { ...cfg, mode, action, slug, token: String(b.t || q.t || ''), reviewer: String(b.reviewer || '').trim().slice(0, 80), note: String(b.note || '').trim().slice(0, 2000), checked: b.checked === 'yes', key: String(b.key || '') } }];"
+      }
+    },
+    {
+      "id": "cf2f59d1-ce5d-5761-bc3e-c60fc5c95dcb",
+      "name": "Get draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $json.owner }}/{{ $json.privateRepo }}/contents/drafts/{{ $json.slug || '_none' }}.json?ref={{ $json.branch }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "a4f1743d-c4a1-534c-ad5e-75190e65f3e1",
+      "name": "Get ledger",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $('Config').first().json.owner }}/{{ $('Config').first().json.privateRepo }}/contents/ledger.json?ref={{ $('Config').first().json.branch }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "5a210b0b-607c-543a-8839-1c7f12c4d805",
+      "name": "Get posts.json",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $('Config').first().json.owner }}/{{ $('Config').first().json.publicRepo }}/contents/{{ $('Config').first().json.postsPath }}?ref={{ $('Config').first().json.branch }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "a34395e1-63f1-5cf3-9b80-c0559501f80d",
+      "name": "Decide",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst read = n => { try { const f = $(n).first().json; if (f && f.content) return { data: JSON.parse(Buffer.from(f.content, 'base64').toString('utf8')), sha: f.sha }; } catch (e) {} return { data: null, sha: null }; };\nconst esc = s => String(s ?? '').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst draft = read('Get draft'), ledgerF = read('Get ledger'), postsF = read('Get posts.json');\nconst ledger = { seen: [], withdrawn: [], ...(ledgerF.data || {}) };\nconst posts = Array.isArray(postsF.data) ? postsF.data : [];\nconst rec = draft.data;\nconst now = new Date().toISOString();\nconst CSS = 'body{font:16px/1.55 system-ui,sans-serif;margin:0;background:#f4f5f6;color:#111418}main{max-width:820px;margin:0 auto;padding:24px 18px 60px}h1{font-family:Georgia,serif}section{background:#fff;border:1px solid #e4e7ea;border-radius:6px;padding:14px 18px;margin:14px 0}.flag{color:#b00020;font-weight:600}pre{white-space:pre-wrap;font:15px/1.6 Georgia,serif}table{border-collapse:collapse;width:100%;font-size:14px}td{border-top:1px solid #e4e7ea;padding:6px;vertical-align:top}label{display:block;margin:10px 0}input[type=text],input[type=password],textarea{width:100%;font:inherit;padding:8px;border:1px solid #ccc;border-radius:4px}button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:4px;margin-right:8px;cursor:pointer}.ok{background:#d4111e;color:#fff}.no{background:#ddd}img{max-width:100%;border-radius:4px}';\nconst page = (title, inner, code = 200, extra = {}) => ({ json: { code, writes: [], verify: null, ...extra, html: `<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>${esc(title)} \u00b7 Newsroos editor</title><style>${CSS}</style></head><body><main><h1>${esc(title)}</h1>${inner}</main></body></html>` } });\nconst enc = o => Buffer.from(JSON.stringify(o, null, 2) + '\\n', 'utf8').toString('base64');\nconst put = (repo, path, obj, sha, message) => ({ repo, path, body: { message: String(message).slice(0, 200), content: enc(obj), branch: cfg.branch, ...(sha ? { sha } : {}) } });\nconst tokenOk = !!(rec && rec.review_token && cfg.token && cfg.token === rec.review_token);\nconst withdrawnEntry = s => ledger.withdrawn.find(w => w.slug === s || (rec && rec.story && w.sourceUrl && w.sourceUrl === rec.story.sourceUrl));\nconst mail = (subject, html) => ({ to: cfg.reviewerEmail, from: cfg.fromEmail, subject, html });\n\nif (cfg.mode === 'page' || cfg.mode === 'decide') {\n  if (!tokenOk) return [page('Link not valid', '<p>This review link is wrong, or the draft no longer exists.</p>', 403)];\n  if (rec.status !== 'draft') return [page('Already ' + rec.status, `<p><b>${esc(rec.title)}</b> was ${esc(rec.status)}${rec.reviewer ? ' by ' + esc(rec.reviewer) : ''}. Nothing changed.</p>`, 409)];\n}\n\nif (cfg.mode === 'page') {\n  const p = rec.post || {};\n  const w = withdrawnEntry(rec.article_id);\n  const inner = `\n  ${w ? `<p class=\"flag\">This story is on the withdrawn list (${esc(w.reason || 'no reason given')}). It cannot be published.</p>` : ''}\n  <section><p><b>${esc(p.category)}</b> \u00b7 ${esc((p.tags || []).join(', '))}</p><h2>${esc(p.title)}</h2><p><i>${esc(p.excerpt)}</i></p>\n  ${rec.flags.length ? '<p class=\"flag\">' + rec.flags.map(esc).join('<br>') + '</p>' : '<p>No automatic flags.</p>'}\n  <p>Prompted by: <a href=\"${esc(rec.story.sourceUrl)}\" target=\"_blank\" rel=\"noopener\">${esc(rec.story.sourceTitle)}</a> (${esc(rec.story.sourceName)})</p></section>\n  ${p.image ? `<section><img src=\"${esc(p.image)}\" alt=\"\"><p>${esc(rec.image.attribution)} \u00b7 <a href=\"${esc(rec.image.file_page)}\" target=\"_blank\" rel=\"noopener\">file page</a> \u00b7 <a href=\"${esc(rec.image.license_url || '#')}\" target=\"_blank\" rel=\"noopener\">license</a></p></section>` : ''}\n  <section><pre>${esc(p.body)}</pre></section>\n  <section><h3>Sources (${rec.sources.length})</h3><ol>${rec.sources.map(s => `<li><a href=\"${esc(s.url)}\" target=\"_blank\" rel=\"noopener\">${esc(s.title)}</a></li>`).join('')}</ol></section>\n  <section><h3>Claims and evidence (${rec.claims.length})</h3>${rec.claims.length ? `<table>${rec.claims.map(c => `<tr><td>${esc(c.claim)}</td><td><a href=\"${esc(c.source_url)}\" target=\"_blank\" rel=\"noopener\">source</a><br><small>${esc(c.evidence)}</small></td></tr>`).join('')}</table>` : '<p class=\"flag\">No citations. Check every fact against the sources yourself.</p>'}</section>\n  <section><form method=\"post\">\n    <input type=\"hidden\" name=\"slug\" value=\"${esc(rec.article_id)}\"><input type=\"hidden\" name=\"t\" value=\"${esc(cfg.token)}\">\n    <label>Your name<input type=\"text\" name=\"reviewer\" required maxlength=\"80\"></label>\n    <label><input type=\"checkbox\" name=\"checked\" value=\"yes\"> I checked each claim against its source, the headline is fair, and the image license allows this use.</label>\n    <label>Note (optional, kept privately)<textarea name=\"note\" rows=\"3\"></textarea></label>\n    <button class=\"ok\" name=\"action\" value=\"approve\">Approve and publish</button><button class=\"no\" name=\"action\" value=\"reject\">Reject</button>\n  </form></section>`;\n  return [page('Review draft', inner)];\n}\n\nif (cfg.mode === 'decide') {\n  if (!cfg.reviewer) return [page('Name needed', '<p>Go back and enter your name so the record shows who reviewed it.</p>', 400)];\n  if (cfg.action === 'reject') {\n    const r2 = { ...rec, status: 'rejected', reviewer: cfg.reviewer, rejected_at: now, review_note: cfg.note };\n    return [page('Rejected', `<p><b>${esc(rec.title)}</b> was rejected and will not be published. The draft stays in the private repo.</p>`, 200, { writes: [put(cfg.privateRepo, `drafts/${rec.article_id}.json`, r2, draft.sha, 'Rejected: ' + rec.title)] })];\n  }\n  if (!cfg.checked) return [page('Check needed', '<p>Go back and tick the box confirming you checked the claims, headline and image.</p>', 400)];\n  const w = withdrawnEntry(rec.article_id);\n  if (w) return [page('Cannot publish', `<p>This story was withdrawn (${esc(w.reason || 'no reason given')}) and is blocked from publishing.</p>`, 409)];\n  if (!rec.post) return [page('Nothing to publish', '<p>This record has no post text.</p>', 400)];\n  if (!postsF.sha) return [page('Try again', '<p>Could not read posts.json from GitHub. Nothing changed. Try again in a minute.</p>', 503)];\n  const url = `${cfg.siteUrl}/story/${rec.article_id}/`;\n  const post = { ...rec.post, date: now, reviewed: true };\n  const next = [post, ...posts.filter(x => x.slug !== post.slug && !x.sample)].slice(0, cfg.maxPostsKept);\n  const r2 = { ...rec, status: 'published', reviewer: cfg.reviewer, approved_at: now, approved_version: rec.version, published_at: now, published_url: url, review_note: cfg.note,\n    claims: rec.claims.map(c => ({ ...c, verified_by: cfg.reviewer })), image: rec.image ? { ...rec.image, verified: !!rec.post.image } : null };\n  return [page('Approved', `<p><b>${esc(rec.title)}</b> is being published. You'll get an email in about two minutes once the live page, homepage data, feed and share tags are checked.</p>`, 200, {\n    writes: [put(cfg.publicRepo, cfg.postsPath, next, postsF.sha, 'Publish approved story: ' + rec.title), put(cfg.privateRepo, `drafts/${rec.article_id}.json`, r2, draft.sha, 'Approved by ' + cfg.reviewer + ': ' + rec.title)],\n    verify: { kind: 'publish', slug: rec.article_id, url, title: rec.title, siteUrl: cfg.siteUrl, ...mail('', '') } })];\n}\n\nif (cfg.mode === 'withdrawForm') {\n  return [page('Withdraw a story', `<p>Removes a story from the site, keeps its record privately, and blocks the workflow from writing it again.</p>\n  <section><form method=\"post\"><input type=\"hidden\" name=\"action\" value=\"withdraw\">\n  <label>Story link or slug<input type=\"text\" name=\"slug\" required></label>\n  <label>Reason (kept privately)<textarea name=\"note\" rows=\"3\" required></textarea></label>\n  <label>Admin key<input type=\"password\" name=\"key\" required></label>\n  <button class=\"ok\">Withdraw story</button></form></section>`)];\n}\n\nif (cfg.mode === 'withdraw') {\n  if (cfg.adminKey === 'CHANGE-ME' || cfg.key !== cfg.adminKey) return [page('Not allowed', '<p>Wrong admin key.</p>', 403)];\n  if (!cfg.slug) return [page('Story not found', '<p>Enter the story link or its slug.</p>', 400)];\n  if (!ledgerF.sha && ledgerF.data === null && ($('Get ledger').first().json || {}).message !== 'Not Found') return [page('Try again', '<p>Could not read the ledger. Nothing changed.</p>', 503)];\n  if (!postsF.sha) return [page('Try again', '<p>Could not read posts.json from GitHub. Nothing changed.</p>', 503)];\n  const live = posts.find(x => x.slug === cfg.slug);\n  if (!live && !rec) return [page('Story not found', `<p>No published story or draft has the slug <code>${esc(cfg.slug)}</code>.</p>`, 404)];\n  const entry = { slug: cfg.slug, sourceUrl: (rec && rec.story && rec.story.sourceUrl) || (live && live.sourceUrl) || null, sourceTitle: (rec && rec.story && rec.story.sourceTitle) || (live && live.sourceTitle) || null, reason: cfg.note, at: now };\n  const ledger2 = { ...ledger, withdrawn: [entry, ...ledger.withdrawn.filter(w => w.slug !== cfg.slug)] };\n  const writes = [];\n  if (live) writes.push(put(cfg.publicRepo, cfg.postsPath, posts.filter(x => x.slug !== cfg.slug), postsF.sha, 'Withdraw story: ' + live.title));\n  writes.push(put(cfg.privateRepo, 'ledger.json', ledger2, ledgerF.sha, 'Withdrawn: ' + cfg.slug));\n  if (rec) writes.push(put(cfg.privateRepo, `drafts/${cfg.slug}.json`, { ...rec, status: 'withdrawn', withdrawn_at: now, corrections: [...(rec.corrections || []), { at: now, action: 'withdrawn', reason: cfg.note }] }, draft.sha, 'Withdrawn: ' + cfg.slug));\n  return [page('Withdrawn', `<p><code>${esc(cfg.slug)}</code> is withdrawn and blocked from being drafted again.${live ? ' It leaves the site when Netlify rebuilds, in about a minute. You will get an email once that is confirmed.' : ' It was not live on the site.'}</p>`, 200, {\n    writes, verify: live ? { kind: 'withdraw', slug: cfg.slug, url: `${cfg.siteUrl}/story/${cfg.slug}/`, title: live.title, siteUrl: cfg.siteUrl, ...mail('', '') } : null })];\n}\n\nreturn [page('Not understood', '<p>Use the link from a review email, or open this address with no parameters to withdraw a story.</p>', 400)];"
+      }
+    },
+    {
+      "id": "3d3488a3-b011-511c-a39c-b996ef8d4625",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": "={{ $json.code }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Robots-Tag",
+                "value": "noindex"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d84ed049-0f47-5fa9-8b26-1af732d60d1b",
+      "name": "Writes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return ($('Decide').first().json.writes || []).map(w => ({ json: w }));"
+      }
+    },
+    {
+      "id": "af3da571-8908-5331-9413-09981feeb13c",
+      "name": "Write to GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.github.com/repos/{{ $('Config').first().json.owner }}/{{ $json.repo }}/contents/{{ $json.path }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "b220821e-752a-5e8c-8d05-e580926bc151",
+      "name": "Needs a live check?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const v = $('Decide').first().json.verify;\nreturn v ? [{ json: v }] : [];"
+      }
+    },
+    {
+      "id": "66549f46-be0c-57aa-83b2-8d9b35126214",
+      "name": "Wait for Netlify",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        300
+      ],
+      "parameters": {
+        "amount": 120,
+        "unit": "seconds"
+      },
+      "webhookId": "98660b7f-d34b-5403-82d7-6339fbb650ac"
+    },
+    {
+      "id": "e7a18274-b7d4-5caf-8bbe-69d5a90d90fd",
+      "name": "Fetch story page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        300
+      ],
+      "parameters": {
+        "url": "={{ $('Needs a live check?').first().json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "c61a3c6f-d2b8-56c9-a387-dba795fbca82",
+      "name": "Fetch posts.json",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        300
+      ],
+      "parameters": {
+        "url": "={{ $('Needs a live check?').first().json.siteUrl }}/posts.json",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "1a6fafad-c4cc-5dc2-99f5-691722f98cde",
+      "name": "Fetch feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        300
+      ],
+      "parameters": {
+        "url": "={{ $('Needs a live check?').first().json.siteUrl }}/feed.xml",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "d11d53b2-cdba-5d32-b9a7-930556393585",
+      "name": "Check live site",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Check what readers and crawlers now see, then email the result\nconst v = $('Needs a live check?').first().json;\nconst esc = s => String(s ?? '').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst writesOk = $('Write to GitHub').all().every(i => i.json && i.json.commit);\nconst story = $('Fetch story page').first().json, posts = $('Fetch posts.json').first().json, feed = $('Fetch feed').first().json;\nconst html = String(story.body || ''), inPosts = String(posts.body || '').includes(`\"slug\": \"${v.slug}\"`), inFeed = String(feed.body || '').includes(v.url);\nconst checks = v.kind === 'publish' ? [\n  ['Saved to GitHub (public post and private record)', writesOk],\n  ['Story page is live (HTTP ' + story.statusCode + ')', story.statusCode === 200],\n  ['Page shows the approved headline', html.includes(esc(v.title))],\n  ['Canonical link and share image tags present', html.includes(`rel=\"canonical\" href=\"${v.url}\"`) && html.includes('property=\"og:image\"')],\n  ['Homepage data includes it', inPosts],\n  ['RSS feed includes it', inFeed]\n] : [\n  ['Saved to GitHub (site, ledger and record)', writesOk],\n  ['Story page is gone (HTTP ' + story.statusCode + ')', story.statusCode === 404],\n  ['Homepage data no longer includes it', !inPosts],\n  ['RSS feed no longer includes it', !inFeed]\n];\nconst ok = checks.every(c => c[1]);\nconst verb = v.kind === 'publish' ? 'Published' : 'Withdrawn';\nreturn [{ json: { to: v.to, from: v.from,\n  subject: `${ok ? '\u2713' : '\u26a0'} ${verb}: ${v.title}`.slice(0, 150),\n  html: `<p><a href=\"${esc(v.url)}\">${esc(v.title)}</a></p><ul>${checks.map(([t, pass]) => `<li>${pass ? '\u2713' : '\u2717'} ${esc(t)}</li>`).join('')}</ul>`\n    + (ok ? '' : '<p><b>Something did not check out.</b> Open the Netlify deploy log and the workflow execution. Netlify may still be building; check the page again in a few minutes.</p>') } }];"
+      }
+    },
+    {
+      "id": "29d9523e-8832-5c0a-b54c-87643294bf49",
+      "name": "Email result",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3300,
+        300
+      ],
+      "parameters": {
+        "fromEmail": "={{ $json.from }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "35145e7f-697a-5b25-b06a-a159a87bcbb0",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -60
+      ],
+      "parameters": {
+        "width": 760,
+        "height": 320,
+        "content": "## Newsroos 2: editor (review, publish, withdraw)\nThe only workflow allowed to change the public site, and only when a person acts.\n- **Review link** (from the draft email): shows the draft, flags, sources, claim evidence and image license. Approve publishes; Reject keeps it private.\n- **Withdraw**: open the production URL of the webhook with no parameters. Removes the story, records why, and blocks it from being drafted again.\n- After publish or withdraw it waits 2 minutes, checks the live page, homepage data, feed and share tags, and emails you.\nSetup: **Config** set `adminKey`. GitHub credential needs *Contents: read & write* on both repos. SMTP credential on **Email result**. Activate the workflow."
+      }
+    }
+  ],
+  "connections": {
+    "Editor link (GET)": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Editor form (POST)": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get draft": {
+      "main": [
+        [
+          {
+            "node": "Get ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get ledger": {
+      "main": [
+        [
+          {
+            "node": "Get posts.json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get posts.json": {
+      "main": [
+        [
+          {
+            "node": "Decide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond": {
+      "main": [
+        [
+          {
+            "node": "Writes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writes": {
+      "main": [
+        [
+          {
+            "node": "Write to GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write to GitHub": {
+      "main": [
+        [
+          {
+            "node": "Needs a live check?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs a live check?": {
+      "main": [
+        [
+          {
+            "node": "Wait for Netlify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Netlify": {
+      "main": [
+        [
+          {
+            "node": "Fetch story page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch story page": {
+      "main": [
+        [
+          {
+            "node": "Fetch posts.json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch posts.json": {
+      "main": [
+        [
+          {
+            "node": "Fetch feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch feed": {
+      "main": [
+        [
+          {
+            "node": "Check live site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check live site": {
+      "main": [
+        [
+          {
+            "node": "Email result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -98,6 +98,8 @@ article .body blockquote{margin:0;padding-left:16px;border-left:3px solid var(--
 .back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--red);margin-bottom:8px}
 .src{margin-top:34px;padding:16px 18px;background:var(--tint);border-left:4px solid var(--red);font-size:15px}
 .src a{text-decoration:underline}
+.src ol{margin:8px 0 0;padding-left:1.3em}.src li{margin:4px 0}
+.disclosure{margin-top:18px;font-size:14px;color:var(--soft)}.disclosure a{text-decoration:underline}
 .more{margin-top:40px}
 footer{background:var(--ink);color:var(--bg);padding:36px 0;margin-top:40px;font-size:14px}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}
@@ -220,7 +222,8 @@ footer p{margin:10px 0 0;opacity:.75}
       <div class="tags">${(p.tags || []).map(t => `<span>${esc(t)}</span>`).join('')}</div>
       ${safeImg(p.image) ? `<figure class="hero">${pic(p)}<figcaption class="credit">${p.imageCredit ? 'Image: <a href="' + esc(safeUrl(p.imagePage)) + '" target="_blank" rel="noopener">' + esc(p.imageCredit) + '</a>' : ''}</figcaption></figure>` : ''}
       <div class="body">${html}</div>
-      <div class="src">Trending story: <a href="${esc(safeUrl(p.sourceUrl))}" rel="noopener" target="_blank">${esc(p.sourceTitle)}</a> · ${esc(p.sourceName)}</div>
+      <div class="src">Trending story: <a href="${esc(safeUrl(p.sourceUrl))}" rel="noopener" target="_blank">${esc(p.sourceTitle)}</a> · ${esc(p.sourceName)}${(p.sources || []).length ? `<br><b>Sources</b><ol>${p.sources.map(s => `<li><a href="${esc(safeUrl(s.url))}" rel="noopener nofollow" target="_blank">${esc(s.title || s.url)}</a></li>`).join('')}</ol>` : ''}</div>
+      <p class="disclosure">${p.reviewed ? 'Drafted with AI from the sources above and checked by an editor before publishing.' : 'Drafted with AI from trending news. It may contain errors.'} <a href="/about.html">How we work</a> · <a href="/contact.html">Report an error</a></p>
       ${more.length ? `<div class="more"><div class="sechead"><h2>More in ${esc(p.cat)}</h2></div>${more.map(item).join('')}</div>` : ''}</article>`;
   }
 

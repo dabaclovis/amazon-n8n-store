@@ -42,7 +42,8 @@ function article(p) {
       <div class="tags">${(p.tags || []).map(t => `<span>${esc(t)}</span>`).join('')}</div>
       ${safeImg(p.image) ? `<figure class="hero">${pic(p, false)}<figcaption class="credit">${p.imageCredit ? 'Image: <a href="' + esc(safeUrl(p.imagePage)) + '" target="_blank" rel="noopener">' + esc(p.imageCredit) + '</a>' : ''}</figcaption></figure>` : ''}
       <div class="body">${marked.parse(String(p.body || ''))}</div>
-      <div class="src">Trending story: <a href="${esc(safeUrl(p.sourceUrl))}" rel="noopener" target="_blank">${esc(p.sourceTitle)}</a> · ${esc(p.sourceName)}</div>
+      <div class="src">Trending story: <a href="${esc(safeUrl(p.sourceUrl))}" rel="noopener" target="_blank">${esc(p.sourceTitle)}</a> · ${esc(p.sourceName)}${(p.sources || []).length ? `<br><b>Sources</b><ol>${p.sources.map(s => `<li><a href="${esc(safeUrl(s.url))}" rel="noopener nofollow" target="_blank">${esc(s.title || s.url)}</a></li>`).join('')}</ol>` : ''}</div>
+      <p class="disclosure">${p.reviewed ? 'Drafted with AI from the sources above and checked by an editor before publishing.' : 'Drafted with AI from trending news. It may contain errors.'} <a href="/about.html">How we work</a> · <a href="/contact.html">Report an error</a></p>
       ${more.length ? `<div class="more"><div class="sechead"><h2>More in ${esc(p.cat)}</h2></div>${more.map(item).join('')}</div>` : ''}</article>`;
 }
 
